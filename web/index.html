@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Mend</title>
+  <meta name="description" content="Data connectors that notice when an API changes, prove a fix, and know when not to apply it.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Cpath d='M9 21V11l7 6 7-6v10' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="mark" href="/">Mend</a>
+      <nav>
+        <a href="#how">How it thinks</a>
+        <a href="/source/v1/orders" target="_blank" rel="noopener">Source API</a>
+        <a href="https://github.com/iz-hiten/mend" target="_blank" rel="noopener">Code</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Connectors that repair themselves.<br><span class="soft">And know when not to.</span></h1>
+      <p class="lede">Mend syncs an orders API into a warehouse. When the API changes, it notices, proves a fix
+        against data it already trusts, and applies it only when the change is safe. Bad data never reaches the warehouse.</p>
+    </section>
+
+    <section class="status" aria-live="polite">
+      <div><span class="label">Status</span><span class="value" id="s-status">Not started</span></div>
+      <div><span class="label">Orders in warehouse</span><span class="value" id="s-orders">0</span></div>
+      <div><span class="label">Changes handled</span><span class="value" id="s-handled">0</span></div>
+      <div><span class="label">Last sync</span><span class="value" id="s-last">Never</span></div>
+    </section>
+
+    <section class="play">
+      <div>
+        <h2>1. Change the API</h2>
+        <p class="hint">Each option is a real kind of change. Some crash a connector. The worse ones don't.</p>
+        <ul class="versions" id="versions"></ul>
+      </div>
+      <div>
+        <h2>2. Run a sync</h2>
+        <p class="hint">Every sync also brings in a dozen new orders.</p>
+        <div class="actions">
+          <button class="primary" id="sync">Run sync</button>
+          <button class="text" id="reset">Start over</button>
+        </div>
+        <div class="setting">
+          <div>
+            <div class="setting-title">Apply low-risk fixes on its own</div>
+            <div class="hint">Changes to money or API versions always wait for you.</div>
+          </div>
+          <button class="switch" id="auto" role="switch" aria-checked="true" aria-label="Apply low-risk fixes on its own"></button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>What happened</h2>
+      <ol class="events" id="events"><li class="empty">Run a sync to start.</li></ol>
+    </section>
+
+    <section>
+      <h2>Warehouse <span class="soft">newest orders</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order</th><th>Customer</th><th class="num">Amount</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="5" class="empty">Empty.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="how" class="how">
+      <h2>How it thinks</h2>
+      <div class="principles">
+        <p><strong>The dangerous failures don't crash.</strong> When amounts switch from cents to dollars, every value is still
+          a valid number and every run looks green. So Mend compares each sync with what it last published for the same orders,
+          and treats a 100x shift as an incident, not a success.</p>
+        <p><strong>Hold, don't write.</strong> Rows are checked before they reach the warehouse. A failed sync publishes nothing,
+          so an incident makes data late, never wrong. When a fix lands, the held-back orders are published in one idempotent pass.</p>
+        <p><strong>Prove it on data you already trust.</strong> A fix counts only if it reproduces values the warehouse already
+          holds, or a dry-run fetch shows every order arriving. Plausible isn't enough. The obvious fix is often the wrong one.</p>
+        <p><strong>Autonomy depends on the kind of change.</strong> Moving a field or reading a new date format is mechanical, so Mend
+          applies it on its own. Changing what money means, or pinning an API version, is a decision. It proves those fixes,
+          then waits for a person.</p>
+        <p><strong>Repairs edit a spec, not code.</strong> The connector is a small declarative spec. A repair can move a field,
+          add a known transform or change pagination. It can never run new code against the warehouse.</p>
+        <p><strong>Knowing when to stop.</strong> If a field disappears with nowhere else to read it from, there is nothing to repair.
+          Mend says so, keeps holding, and asks for help instead of guessing.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <span>Built by Hiten Mehta</span>
+    <a href="https://hitenmehta.vercel.app" target="_blank" rel="noopener">hitenmehta.vercel.app</a>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
