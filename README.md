@@ -6,7 +6,7 @@ Mend syncs an orders API into a Postgres warehouse. When the API changes, it not
 against data it already trusts, and applies it only when the change is safe. Bad data never reaches
 the warehouse.
 
-**Live demo:** _add link after deploy_ · **Source API:** `/source/v1/orders`
+**Live demo:** [mend-674f.onrender.com](https://mend-674f.onrender.com) · **Source API:** `/source/v1/orders`
 
 ## Why
 
