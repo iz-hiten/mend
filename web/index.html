@@ -14,6 +14,7 @@
     <div class="wrap bar">
       <a class="mark" href="/">Mend</a>
       <nav>
+        <a href="#" id="about">About</a>
         <a href="#how">How it thinks</a>
         <a href="/source/v1/orders" target="_blank" rel="noopener">Source API</a>
         <a href="https://github.com/iz-hiten/mend" target="_blank" rel="noopener">Code</a>
@@ -35,14 +36,16 @@
       <div><span class="label">Last sync</span><span class="value" id="s-last">Never</span></div>
     </section>
 
+    <p class="guide" aria-live="polite"><span class="guide-label">Next</span><span id="guide">Run a sync to load the first orders.</span></p>
+
     <section class="play">
       <div>
-        <h2>1. Change the API</h2>
+        <h2>Change the API</h2>
         <p class="hint">Each option is a real kind of change. Some crash a connector. The worse ones don't.</p>
         <ul class="versions" id="versions"></ul>
       </div>
       <div>
-        <h2>2. Run a sync</h2>
+        <h2>Run a sync</h2>
         <p class="hint">Every sync also brings in a dozen new orders.</p>
         <div class="actions">
           <button class="primary" id="sync">Run sync</button>
@@ -58,7 +61,7 @@
       </div>
     </section>
 
-    <section>
+    <section id="timeline">
       <h2>What happened</h2>
       <ol class="events" id="events"><li class="empty">Run a sync to start.</li></ol>
     </section>
@@ -98,6 +101,75 @@
     <span>Built by Hiten Mehta</span>
     <a href="https://hitenmehta.vercel.app" target="_blank" rel="noopener">hitenmehta.vercel.app</a>
   </footer>
+
+  <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="w-title" hidden>
+    <div class="welcome-inner">
+      <div class="w-top"><span class="w-mark">Mend</span><button class="text quiet small" data-w="skip">Skip intro</button></div>
+
+      <div class="w-step" data-step="1">
+        <p class="w-eyebrow">Hello</p>
+        <h1 id="w-title">Hi, I'm Hiten.</h1>
+        <p class="w-body">I'm a full-stack and AI engineer. I like building things that have to keep working when nobody is
+          watching. This is one of them.</p>
+        <p class="w-note">The intro takes about a minute.</p>
+      </div>
+
+      <div class="w-step" data-step="2" hidden>
+        <p class="w-eyebrow">The problem</p>
+        <h1>APIs change all the time.</h1>
+        <p class="w-body">A field moves. Pagination changes. A number switches from cents to dollars. Most data connectors
+          only find out when something crashes.</p>
+        <div class="w-example">
+          <div><span class="w-k">Yesterday</span>"amount": 4599</div>
+          <div><span class="w-k">Today</span>"amount": 45.99</div>
+        </div>
+        <p class="w-body">Nothing crashes here. Every value is still a valid number. The worst changes don't fail.
+          They just make the data wrong.</p>
+      </div>
+
+      <div class="w-step" data-step="3" hidden>
+        <p class="w-eyebrow">What I built</p>
+        <h1>So I built Mend.</h1>
+        <ul class="w-list">
+          <li><strong>It checks the data, not just the errors.</strong> Every sync is compared with what it last saved for the same orders.</li>
+          <li><strong>It holds bad data back.</strong> A broken sync writes nothing, so data arrives late instead of wrong.</li>
+          <li><strong>It proves every fix.</strong> A fix has to reproduce values it already trusts before it's applied.</li>
+          <li><strong>It knows its limits.</strong> Anything touching money waits for a person. If there's nothing to repair from, it stops.</li>
+        </ul>
+      </div>
+
+      <div class="w-step" data-step="4" hidden>
+        <p class="w-eyebrow">Why it's built this way</p>
+        <h1>Trust was the hard part.</h1>
+        <p class="w-body">Getting a model to suggest a fix is easy. Deciding when a fix can be trusted is not. So rules come
+          first, a language model only when the rules have nothing, and every repair edits a small spec instead of writing code.</p>
+        <p class="w-body">I tested it against eight kinds of API change and compared the warehouse with the source row by row.
+          All eight behaved the way a careful engineer would want.</p>
+      </div>
+
+      <div class="w-step" data-step="5" hidden>
+        <p class="w-eyebrow">Try it</p>
+        <h1>Three steps.</h1>
+        <ol class="w-steps">
+          <li>Run a sync to load the first orders.</li>
+          <li>Change the API. Start with <em>Amounts in dollars</em>, the one that doesn't crash.</li>
+          <li>Run another sync and read what Mend decided.</li>
+        </ol>
+        <p class="w-note">I'm open to full-stack and AI engineering roles.
+          <a href="https://hitenmehta.vercel.app" target="_blank" rel="noopener">Portfolio</a> &middot;
+          <a href="https://www.linkedin.com/in/amhiten" target="_blank" rel="noopener">LinkedIn</a> &middot;
+          <a href="https://github.com/iz-hiten/mend" target="_blank" rel="noopener">Code</a></p>
+      </div>
+
+      <div class="w-bottom">
+        <span class="w-count" id="w-count">1 of 5</span>
+        <div class="w-nav">
+          <button class="text" data-w="back" hidden>Back</button>
+          <button class="primary" data-w="next">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="/static/app.js"></script>
 </body>

@@ -120,12 +120,29 @@ function renderRows(s) {
     </tr>`).join("");
 }
 
+/* One line that always says what to do next. Text, not a tooltip or overlay. */
+function renderGuide(s) {
+  const kinds = s.events.map((e) => e.kind);
+  const latest = kinds[0];
+  const tried = new Set(s.events.filter((e) => e.kind === "source").map((e) => e.title));
+  let text;
+  if (!s.events.length) text = "Run a sync to load the first orders.";
+  else if (s.pending) text = "Mend proved a fix but won't change money on its own. Read why below, then approve or reject it.";
+  else if (latest === "source") text = "Run a sync and watch what Mend does with this change.";
+  else if (latest === "escalated" || latest === "held") text = "Mend stopped instead of guessing. Pick Original to restore the API, then run a sync.";
+  else if (s.source.version === "original" && tried.size === 0) text = "Now change the API. Try Amounts in dollars, the change that doesn't crash.";
+  else if (latest === "recovered" || latest === "fixed") text = "Handled. Try another change. Field removed shows Mend refusing to guess.";
+  else text = "Try another change, or open How it thinks to see the reasoning.";
+  $("guide").textContent = text;
+}
+
 function render(s) {
   state = s;
   renderStatus(s);
   renderVersions(s);
   renderEvents(s);
   renderRows(s);
+  renderGuide(s);
   $("auto").setAttribute("aria-checked", String(s.auto));
   $("sync").disabled = busy;
   $("sync").textContent = busy ? "Syncing…" : s.pending ? "Run sync anyway" : "Run sync";
@@ -137,8 +154,12 @@ async function act(fn) {
   render(state);
   try {
     const s = await fn();
+    const before = state ? state.events.length : 0;
     busy = false;
     render(s);
+    if (s.events.length > before && s.events[0].kind !== "source") {
+      $("timeline").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   } catch (err) {
     busy = false;
     render(state);
@@ -168,3 +189,49 @@ $("events").addEventListener("click", (ev) => {
 
 setInterval(() => state && ($("s-last").textContent = ago(state.last_sync)), 5000);
 call("/api/state").then(render);
+
+/* Welcome: first visit only, reopen from About. */
+const W = { el: $("welcome"), step: 1, total: 5 };
+
+function showStep(n) {
+  W.step = n;
+  W.el.querySelectorAll(".w-step").forEach((s) => (s.hidden = Number(s.dataset.step) !== n));
+  $("w-count").textContent = `${n} of ${W.total}`;
+  W.el.querySelector('[data-w="back"]').hidden = n === 1;
+  W.el.querySelector('[data-w="next"]').textContent = n === W.total ? "Start" : "Continue";
+}
+
+function openWelcome(step = 1) {
+  W.el.hidden = false;
+  document.body.classList.add("locked");
+  showStep(Math.min(Math.max(step, 1), W.total));
+}
+
+function closeWelcome() {
+  W.el.hidden = true;
+  document.body.classList.remove("locked");
+  try { localStorage.setItem("mend-welcomed", "1"); } catch (e) { /* storage may be blocked */ }
+}
+
+W.el.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-w]");
+  if (!b) return;
+  if (b.dataset.w === "skip") closeWelcome();
+  if (b.dataset.w === "back") showStep(Math.max(1, W.step - 1));
+  if (b.dataset.w === "next") (W.step === W.total ? closeWelcome() : showStep(W.step + 1));
+});
+
+document.addEventListener("keydown", (ev) => {
+  if (W.el.hidden) return;
+  if (ev.key === "Escape") closeWelcome();
+  if (ev.key === "ArrowRight") (W.step === W.total ? closeWelcome() : showStep(W.step + 1));
+  if (ev.key === "ArrowLeft") showStep(Math.max(1, W.step - 1));
+});
+
+$("about").addEventListener("click", (ev) => { ev.preventDefault(); openWelcome(); });
+
+let welcomed = false;
+try { welcomed = localStorage.getItem("mend-welcomed") === "1"; } catch (e) { welcomed = false; }
+const m = location.hash.match(/^#intro(?:-(\d))?$/);
+if (m) openWelcome(Number(m[1] || 1));
+else if (!welcomed) openWelcome();

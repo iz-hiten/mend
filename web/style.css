@@ -124,6 +124,8 @@ button { font: inherit; letter-spacing: inherit; }
   cursor: pointer;
 }
 .primary:hover { background: var(--accent-hover); }
+.primary:focus { outline: none; }
+.primary:focus-visible, .text:focus-visible, .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .primary:disabled { opacity: 0.45; cursor: default; }
 .primary.small { padding: 7px 16px; font-size: 14px; }
 .text { background: none; border: 0; color: var(--accent); padding: 0; font-size: 17px; cursor: pointer; }
@@ -213,3 +215,53 @@ td.mono { font-family: var(--mono); font-size: 13px; color: var(--soft); }
   .events > li { grid-template-columns: 1fr; gap: 4px; }
   nav { gap: 16px; }
 }
+
+/* guide line */
+.guide { margin: 26px 0 0; font-size: 17px; }
+.guide-label { color: var(--accent); font-weight: 600; margin-right: 10px; }
+
+/* welcome */
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bg);
+  overflow-y: auto;
+  animation: fade 0.25s ease;
+}
+.welcome[hidden] { display: none; }
+.welcome-inner {
+  max-width: 680px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 0 22px;
+  display: flex;
+  flex-direction: column;
+}
+.w-top { display: flex; justify-content: space-between; align-items: center; height: 52px; }
+.w-mark { font-weight: 600; font-size: 19px; letter-spacing: -0.02em; }
+.w-step { flex: 1; padding: 12vh 0 40px; animation: fade 0.3s ease; }
+.w-step[hidden] { display: none; }
+.w-eyebrow { color: var(--soft); font-size: 15px; font-weight: 600; margin: 0 0 10px; }
+.w-step h1 { font-size: clamp(36px, 6vw, 52px); margin-bottom: 20px; }
+.w-body { font-size: 21px; line-height: 1.42; color: var(--soft); margin: 0 0 18px; }
+.w-note { font-size: 15px; color: var(--soft); margin-top: 28px; }
+.w-example { font-family: var(--mono); font-size: 16px; margin: 26px 0; line-height: 1.9; }
+.w-k { display: inline-block; width: 110px; color: var(--soft); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; font-size: 15px; }
+.w-example div:last-child { color: var(--red); }
+.w-list, .w-steps { margin: 8px 0 0; padding: 0; font-size: 19px; line-height: 1.45; color: var(--soft); }
+.w-list { list-style: none; }
+.w-list li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.w-list li:first-child { border-top: 1px solid var(--line); }
+.w-list strong { color: var(--text); font-weight: 600; display: block; }
+.w-steps { padding-left: 24px; }
+.w-steps li { padding: 6px 0; }
+.w-steps em { color: var(--text); font-style: normal; font-weight: 600; }
+.w-bottom { display: flex; justify-content: space-between; align-items: center; padding: 22px 0 40px; border-top: 1px solid var(--line); }
+.w-count { color: var(--faint); font-size: 14px; font-variant-numeric: tabular-nums; }
+.w-nav { display: flex; gap: 22px; align-items: center; }
+body.locked { overflow: hidden; }
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .welcome, .w-step { animation: none; } }
+@media (max-width: 760px) { .w-step { padding-top: 8vh; } .w-body { font-size: 19px; } }
